@@ -1,0 +1,537 @@
+'use client'
+
+import { useState, useRef } from 'react'
+import { motion, useInView } from 'framer-motion'
+import Image from 'next/image'
+
+// ─── Data ────────────────────────────────────────────────────────────────────
+
+// const agendaItems = [
+//   {
+//     time: '13:00–13:20',
+//     duration: '20 mins',
+//     agenda: 'Registration, Demo Booths & Networking',
+//     speaker: '',
+//   },
+//   {
+//     time: '13:20–13:35',
+//     duration: '15 mins',
+//     agenda: 'Opening Speech',
+//     speaker:
+//       'YB Tuan Jagdeep Singh Deo, The Deputy Chief Minister II of Penang, Malaysia Science & Technology, Human Talent Development',
+//   },
+//   {
+//     time: 'GROUP PHOTO',
+//     duration: '',
+//     agenda: '',
+//     speaker: '',
+//     isGroupPhoto: true,
+//   },
+//   {
+//     time: '13:35–13:50',
+//     duration: '15 mins',
+//     agenda: 'Malaysia AI Adoption Insights',
+//     speaker: 'Mr. Duncan Lee, Director of Technology, MSIA',
+//   },
+//   {
+//     time: '13:50–14:10',
+//     duration: '20 mins',
+//     agenda: 'AI Adoption Success Cases',
+//     speaker: 'Mr Tham Kok Tong, Specialist, Ashisuto',
+//   },
+//   {
+//     time: '14:10–14:40',
+//     duration: '30 mins',
+//     agenda: 'AI Strategy in Semicon Industry',
+//     speaker: 'Mr James Yang, Special Assistant to CEO, Profet AI',
+//   },
+//   {
+//     time: '14:40–15:00',
+//     duration: '20 mins',
+//     agenda: 'Tea Break, Demo Booths & Networking',
+//     speaker: '',
+//   },
+//   {
+//     time: '15:00–15:15',
+//     duration: '15 mins',
+//     agenda:
+//       'Building Cloud-Ready AI Foundations For Semiconductor: A Practical Path with AWS',
+//     speaker:
+//       'Ms Wong Mei Yin, Senior Partner Sales Manager, AWS (Amazon Web Services)',
+//   },
+//   {
+//     time: '15:15–15:40',
+//     duration: '25 mins',
+//     agenda:
+//       'Beyond Automation: How AI is Resharping the Industry and Decision-making in OSAT',
+//     speaker:
+//       'Dr Howard Hsieh, Consultant, Taiwan Artificial Intelligence Association',
+//   },
+//   {
+//     time: '15:40–15:50',
+//     duration: '10 mins',
+//     agenda: 'Closing Remarks',
+//     speaker:
+//       'His Excellency Mr Machida Shinya, Consul-General of Japan in Penang',
+//   },
+//   {
+//     time: '',
+//     duration: '',
+//     agenda: 'Networking',
+//     speaker: '',
+//   },
+// ]
+
+const features = [
+  {
+    title: 'World-class insights',
+    description:
+      "Learn from Taiwan's semiconductor and advanced manufacturing AI experience.",
+  },
+  {
+    title: 'Practical use cases',
+    description:
+      'Explore how frontline know-how becomes deployable AI applications.',
+  },
+  {
+    title: 'Governed adoption',
+    description:
+      'Discuss what it takes to embed AI into workflows with control and visibility.',
+  },
+  {
+    title: 'Measurable impact',
+    description:
+      'Connect AI projects to efficiency, quality, decision-making, and ROI.',
+  },
+]
+
+const partners = [
+  {
+    label: 'MAIN SPONSOR',
+    logos: [{ src: '/images/semicon-event/AWS_Logo.png', alt: 'AWS', cls: 'max-h-20 w-full brightness-0' }],
+  },
+  {
+    label: 'SUPPORTED BY',
+    logos: [{ src: '/images/semicon-event/VSTECS_Logo.png', alt: 'VSTECS', cls: 'max-h-50 w-full' }],
+  },
+  {
+    label: 'ORGANIZERS',
+    logos: [
+      { src: '/images/semicon-event/Ashisuto_Logo.png', alt: 'Ashisuto', cls: 'max-h-70 w-full' },
+      { src: '/images/semicon-event/Profet-AI_Logo.png', alt: 'Profet AI', cls: 'max-h-16 w-full' },
+    ],
+  },
+  {
+    label: 'STRATEGIC PARTNER',
+    logos: [{ src: '/images/semicon-event/MSIA_Logo.png', alt: 'MSIA', cls: 'max-h-20 w-full' }],
+  },
+]
+
+// ─── Helpers ─────────────────────────────────────────────────────────────────
+
+const ease: [number, number, number, number] = [0.16, 1, 0.3, 1]
+
+function FadeIn({
+  children,
+  delay = 0,
+  className = '',
+}: {
+  children: React.ReactNode
+  delay?: number
+  className?: string
+}) {
+  const ref = useRef<HTMLDivElement>(null)
+  const inView = useInView(ref, { once: true, amount: 0.15 })
+  return (
+    <motion.div
+      ref={ref}
+      initial={{ opacity: 0, y: 28 }}
+      animate={inView ? { opacity: 1, y: 0 } : {}}
+      transition={{ duration: 0.7, ease, delay }}
+      className={className}
+    >
+      {children}
+    </motion.div>
+  )
+}
+
+// ─── Types ───────────────────────────────────────────────────────────────────
+
+// Email                    entry.1062703884
+// Name                     entry.1905216335
+// Company                  entry.989688833
+// Job Title                entry.279530392
+// Contact Number           entry.662329868
+// Any Question             entry.1811735037
+// Invited By               entry.577908083
+// AI Development Status    entry.1729592948
+
+interface FormData {
+  "entry.1062703884": string  // Email
+  "entry.1905216335": string  // Name
+  "entry.989688833": string   // Company
+  "entry.279530392": string   // Job Title
+  "entry.662329868": string   // Contact Number
+  "entry.577908083": string   // Invited By
+  "entry.1729592948": string  // AI Development Status
+  "entry.1811735037": string  // Any Question
+}
+
+const emptyForm: FormData = {
+  "entry.1062703884": '',  // Email
+  "entry.1905216335": '',  // Name
+  "entry.989688833": '',   // Company
+  "entry.279530392": '',   // Job Title
+  "entry.662329868": '',   // Contact Number
+  "entry.577908083": '',   // Invited By
+  "entry.1729592948": '',  // AI Development Status
+  "entry.1811735037": '',  // Any Question
+}
+
+// ─── Field component ─────────────────────────────────────────────────────────
+
+function Field({
+  label,
+  required,
+  children,
+}: {
+  label: string
+  required?: boolean
+  children: React.ReactNode
+}) {
+  return (
+    <div>
+      <label className="block text-base font-medium text-gray-700 mb-1.5">
+        {label}{' '}
+        {required && <span className="text-[#F04E23]">*</span>}
+      </label>
+      {children}
+    </div>
+  )
+}
+
+// const inputCls =
+//   'w-full border border-gray-300 rounded-lg px-4 py-2.5 text-base bg-white focus:outline-none focus:ring-2 focus:ring-[#2E9E8E]/40 focus:border-[#2E9E8E] transition placeholder-gray-400'
+
+// ─── Page ────────────────────────────────────────────────────────────────────
+
+export default function SemiconEventPage() {
+
+  const [status, setStatus] = useState<'idle' | 'loading' | 'success' | 'error'>('idle')
+
+  // const handleChange = (
+  //   e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>
+  // ) => {
+  //   setFormData((prev) => ({ ...prev, [e.target.name]: e.target.value }))
+  // }
+
+  // const handleSubmit = async (e: React.FormEvent) => {
+  //   e.preventDefault()
+  //   setStatus('loading')
+  //   try {
+  //     await fetch('https://docs.google.com/forms/u/0/d/e/1FAIpQLSdXYjXcHIr7Piu8b6sxoBKA3Wh_r6LTHUc7yaH0ogVXLcERgw/formResponse', {
+  //       method: 'POST',
+  //       mode: 'no-cors', // Google Forms always returns a CORS error; no-cors lets the request through silently
+  //       // No Content-Type header — browser sets it automatically with the correct boundary when using URLSearchParams
+  //       body: new URLSearchParams({
+  //           "entry.1062703884": formData["entry.1062703884"],  // Email
+  //           "entry.1905216335": formData["entry.1905216335"],  // Name
+  //           "entry.989688833": formData["entry.989688833"],    // Company
+  //           "entry.279530392": formData["entry.279530392"],    // Job Title
+  //           "entry.662329868": formData["entry.662329868"],    // Contact Number
+  //           "entry.577908083": formData["entry.577908083"],    // Invited By
+  //           "entry.1729592948": formData["entry.1729592948"],  // AI Development Status
+  //           "entry.1811735037": formData["entry.1811735037"],  // Any Question
+  //       }),
+  //     })
+  //     // With no-cors the response is opaque — we can't read res.ok.
+  //     // A resolved promise means the request was dispatched successfully.
+  //     setStatus('success')
+  //     setFormData(emptyForm)
+  //   } catch {
+  //     setStatus('error')
+  //   }
+  // }
+
+  return (
+    <main className="bg-white overflow-x-hidden">
+
+      {/* ════════════════════════════════════════════════════════
+          SUCCESS MODAL
+      ════════════════════════════════════════════════════════ */}
+      {status === 'success' && (
+        <div
+          className="fixed inset-0 z-[60] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm"
+          onClick={() => setStatus('idle')}
+        >
+          <motion.div
+            initial={{ opacity: 0, scale: 0.95, y: 16 }}
+            animate={{ opacity: 1, scale: 1, y: 0 }}
+            transition={{ duration: 0.35, ease }}
+            className="bg-white rounded-2xl shadow-2xl w-full max-w-lg overflow-hidden flex flex-col max-h-[88vh]"
+            onClick={(e) => e.stopPropagation()}
+          >
+            {/* Top: Poster — full width, natural height, no cropping */}
+            <div className="shrink-0">
+              <Image
+                src="/images/semicon-event/Event-Poster-Cropped.png"
+                alt="From Semiconductor Know-How to AI ROI"
+                width={3508}
+                height={1069}
+                className="w-full h-auto"
+              />
+            </div>
+
+            {/* Bottom: scrollable content + pinned footer */}
+            <div className="flex flex-col min-h-0">
+
+              {/* Scrollable body */}
+              <div className="overflow-y-auto px-6 pt-5 pb-2 space-y-4 flex-1">
+                {/* Confirmation notice */}
+                <div className="bg-[#2E9E8E]/10 border border-[#2E9E8E]/25 rounded-xl px-4 py-4 text-sm text-gray-700 space-y-2">
+                  <p className="font-semibold text-[#2E9E8E]">✅ Registration Submitted!</p>
+                  <p className="leading-relaxed">
+                    Our Marketing team will review your registration. An official confirmation email will be sent after 25 July 2026, once your attendance has been confirmed.
+                  </p>
+                  <p>We look forward to welcoming you to the event!</p>
+                </div>
+
+                <div>
+                  <p className="text-gray-600 text-sm mt-2 leading-relaxed">
+                    A practical session for semiconductor and advanced manufacturing leaders — from real-world AI use cases to measurable operational ROI.
+                  </p>
+                </div>
+
+                <div className="text-sm text-gray-700 space-y-1.5 bg-gray-50 rounded-xl px-4 py-4">
+                  <p>🗓️ <span className="font-semibold">Date:</span> Thursday, 30 July 2026</p>
+                  <p>
+                    🕘 <span className="font-semibold">Time:</span> 1:00 PM – 4:20 PM{' '}
+                  </p>
+                  <p>📍 <span className="font-semibold">Venue:</span> Amari SPICE Penang 4F, Jadeite</p>
+                  <p>👔 <span className="font-semibold">Attire:</span> Business Casual</p>
+                </div>
+
+                <p className="text-sm text-gray-600">We look forward to welcoming you!</p>
+              </div>
+
+              {/* Footer — pinned, never scrolls */}
+              <div className="shrink-0 px-6 py-5 border-t border-gray-100 flex flex-col sm:flex-row gap-3">
+                <button
+                  onClick={() => setStatus('idle')}
+                  className="flex-1 border border-gray-300 text-gray-700 font-medium text-sm py-2.5 rounded-lg hover:bg-gray-50 transition-colors"
+                >
+                  Register another person
+                </button>
+                <button
+                  onClick={() => setStatus('idle')}
+                  className="flex-1 bg-[#F04E23] hover:bg-[#d4431e] text-white font-semibold text-sm py-2.5 rounded-lg transition-colors"
+                >
+                  Close
+                </button>
+              </div>
+
+            </div>
+          </motion.div>
+        </div>
+      )}
+
+      {/* ════════════════════════════════════════════════════════
+          HERO
+      ════════════════════════════════════════════════════════ */}
+      <section className="px-4 sm:px-6 md:px-10 lg:px-16 xl:px-24 pt-16 pb-14 md:pt-20 md:pb-18 max-w-7xl mx-auto">
+        <div className="flex flex-col lg:flex-row lg:items-center gap-10 lg:gap-16">
+
+          {/* Left */}
+          <motion.div
+            className="flex-1 min-w-0"
+            initial={{ opacity: 0, y: 36 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.8, ease }}
+          >
+            <p className="text-[#F04E23] font-semibold text-sm tracking-[0.18em] uppercase mb-5">
+              — Executive Semiconductor AI Session
+            </p>
+
+            <h1 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold text-gray-900 leading-[1.1] mb-6">
+              From{' '}
+              <span className="text-[#F04E23]">Semiconductor Know&#8209;How</span>{' '}
+              to AI ROI
+            </h1>
+
+            <p className="text-gray-600 text-lg md:text-xl mb-7 max-w-xl leading-relaxed">
+              From use case to ROI. From world-class insights to Malaysia impact. A
+              practical session for semiconductor and advanced manufacturing leaders
+              ready to turn frontline know-how into scalable AI applications.
+            </p>
+
+            {/* Tags */}
+            <div className="flex flex-wrap gap-2 mb-8">
+              {[
+                'Practical use cases',
+                'Measurable impact',
+                'Scalable ROI',
+                'AI adoption strategy',
+              ].map((tag) => (
+                <span
+                  key={tag}
+                  className="border border-gray-300 text-gray-600 text-sm font-medium px-3 py-1 rounded-full"
+                >
+                  {tag}
+                </span>
+              ))}
+            </div>
+
+            {/* CTA buttons */}
+       
+
+            {/* Event meta */}
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-5 border-t border-gray-200 pt-7">
+              <div>
+                <p className="text-xs font-bold uppercase tracking-widest text-gray-400 mb-1">
+                  Date &amp; Time
+                </p>
+                <p className="text-gray-800 font-semibold text-base">Stay Tune</p>
+                {/* <p className="text-gray-800 font-semibold text-base">13:00–16:00</p> */}
+              </div>
+              <div>
+                <p className="text-xs font-bold uppercase tracking-widest text-gray-400 mb-1">
+                  Venue
+                </p>
+                <p className="text-gray-800 font-semibold text-base">Stay Tune</p>
+                {/* <p className="text-gray-800 font-semibold text-base">4F, Jadeite</p> */}
+              </div>
+              {/* <div>
+                <p className="text-xs font-bold uppercase tracking-widest text-gray-400 mb-1">
+                  Approval
+                </p>
+                <p className="text-gray-800 font-semibold text-base">
+                  Registration subject to organizer approval
+                </p>
+              </div> */}
+            </div>
+          </motion.div>
+
+          {/* Right – decorative visual */}
+          <motion.div
+            className="shrink-0 flex justify-center"
+            initial={{ opacity: 0, scale: 0.92 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{ duration: 0.9, ease, delay: 0.15 }}
+          >
+            <div className="relative w-64 h-64 sm:w-72 sm:h-72 lg:w-80 lg:h-80">
+              {/* Outer decorative ring */}
+              <div className="absolute inset-0 rounded-full border-2 border-[#F04E23]/15" />
+              <div className="absolute inset-4 rounded-full border border-dashed border-[#F04E23]/20" />
+              {/* Inner ring */}
+              <div className="absolute inset-10 rounded-full border-2 border-[#F04E23]/25" />
+              {/* Center */}
+              <div className="absolute inset-18 bg-gray-900 rounded-2xl flex items-center justify-center shadow-2xl">
+                <span className="text-white text-3xl font-black tracking-tight">AI</span>
+              </div>
+              {/* Floating labels */}
+              <span className="absolute top-5 left-1/2 -translate-x-1/2 text-[10px] text-gray-500 font-semibold uppercase tracking-wider">
+                Use case
+              </span>
+              <span className="absolute bottom-12 left-5 text-[10px] text-gray-400 font-semibold uppercase tracking-wider">
+                Workflow
+              </span>
+              <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[10px] text-[#F04E23] font-bold uppercase tracking-wider">
+                Impact
+              </span>
+              <span className="absolute bottom-5 left-1/2 -translate-x-1/2 text-[10px] text-gray-500 font-semibold uppercase tracking-wider text-center">
+                <span className="text-[#F04E23] block">ROI</span>
+                <span className="block">Scaled</span>
+              </span>
+            </div>
+          </motion.div>
+
+        </div>
+      </section>
+
+      {/* ════════════════════════════════════════════════════════
+          BUILT FOR LEADERS
+      ════════════════════════════════════════════════════════ */}
+      <section className="bg-gray-50 py-16 md:py-20 px-4 sm:px-6 md:px-10 lg:px-16 xl:px-24">
+        <div className="max-w-7xl mx-auto">
+          <FadeIn>
+            <div className="flex flex-col lg:flex-row lg:items-start gap-8 lg:gap-20 mb-12">
+              <div className="lg:w-1/2">
+                <h2 className="text-4xl md:text-5xl font-extrabold text-gray-900 leading-tight">
+                  Built for leaders moving from AI pilots to operational ROI.
+                </h2>
+              </div>
+              <div className="lg:w-1/2 flex items-center">
+                <p className="text-gray-600 text-lg md:text-xl leading-relaxed">
+                  As Malaysia&apos;s semiconductor ecosystem moves up the value chain,
+                  manufacturers need AI that moves beyond isolated experiments and into
+                  governed, repeatable workflows.
+                </p>
+              </div>
+            </div>
+          </FadeIn>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+            {features.map((f, i) => (
+              <FadeIn key={f.title} delay={i * 0.08}>
+                <div className="bg-white rounded-2xl p-6 shadow-sm border border-gray-100 h-full flex flex-col">
+                  <div className="w-8 h-1 bg-[#F04E23] rounded-full mb-4" />
+                  <h3 className="font-bold text-gray-900 mb-2 text-lg">{f.title}</h3>
+                  <p className="text-gray-500 text-base leading-relaxed flex-1">{f.description}</p>
+                </div>
+              </FadeIn>
+            ))}
+          </div>
+        </div>
+      </section>
+
+
+
+      {/* ════════════════════════════════════════════════════════
+          ORGANIZERS AND PARTNERS
+      ════════════════════════════════════════════════════════ */}
+      <section className="py-16 md:py-20 px-4 sm:px-6 md:px-10 lg:px-16 xl:px-24">
+        <div className="max-w-7xl mx-auto">
+          <FadeIn className="text-center mb-12">
+            <h2 className="text-4xl md:text-5xl font-extrabold text-gray-900 mb-3">
+              Organizers and partners
+            </h2>
+            <p className="text-gray-500 text-base md:text-lg max-w-md mx-auto">
+              Hosted with support from Malaysia&apos;s semiconductor and technology ecosystem.
+            </p>
+          </FadeIn>
+
+          <FadeIn delay={0.1}>
+            <div className="rounded-2xl border border-gray-200 overflow-hidden shadow-sm bg-white">
+              <div className="grid grid-cols-2 md:grid-cols-4 divide-y md:divide-y-0 md:divide-x divide-gray-200">
+                {partners.map((p) => (
+                  <div key={p.label} className="flex flex-col">
+                    {/* Label row */}
+                    <div className="px-6 py-5 border-b border-gray-200 bg-gray-50">
+                      <p className="text-sm font-bold uppercase tracking-widest text-gray-500 text-center">
+                        {p.label}
+                      </p>
+                    </div>
+                    {/* Logo area */}
+                    <div className="flex flex-col items-center justify-center gap-8 px-8 py-10 flex-1 min-h-60">
+                      {p.logos.map((logo) => (
+                        <Image
+                          key={logo.alt}
+                          src={logo.src}
+                          alt={logo.alt}
+                          width={240}
+                          height={96}
+                          className={`object-contain ${logo.cls}`}
+                        />
+                      ))}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </FadeIn>
+        </div>
+      </section>
+
+    </main>
+  )
+}
