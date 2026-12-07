@@ -254,7 +254,6 @@ export default function Footer() {
           <p className="text-gray-500 text-xs text-center tracking-wide">
             © {new Date().getFullYear()} Ashisuto Global Technologies Sdn Bhd (1308692U).{' '}
             {currentLanguage.footer_all_rights_reserved}
-            {' '}· Auto-deploy test 2026-12-07
           </p>
         </div>
       </div>
