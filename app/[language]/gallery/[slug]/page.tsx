@@ -3,6 +3,7 @@ import { DateFormatUtil } from '@/components/ui/DateFormatUtil';
 import CustomButton from '@/components/ui/custom-button';
 import { client, urlFor } from '@/app/lib/sanity';
 import { LANG_OPTIONS } from '@/app/enum/global';
+import type { ReactNode } from 'react';
 
 export const revalidate = 60;
 
@@ -53,6 +54,35 @@ function toParagraphs(value: GalleryBlock[] | string | undefined): string[] {
         .trim() ?? ''
     )
     .filter(Boolean);
+}
+
+function linkify(text: string): ReactNode[] {
+  const result: ReactNode[] = [];
+  const urlPattern = /https?:\/\/[^\s<>"']+/gi;
+  let lastIndex = 0;
+
+  for (const match of text.matchAll(urlPattern)) {
+    let url = match[0].replace(/[.,!?;:]+$/, '');
+    while (url.endsWith(')') && (url.match(/\)/g)?.length ?? 0) > (url.match(/\(/g)?.length ?? 0)) {
+      url = url.slice(0, -1);
+    }
+
+    if (!URL.canParse(url)) {
+      continue;
+    }
+
+    const index = match.index;
+    result.push(text.slice(lastIndex, index));
+    result.push(
+      <a key={index} href={url} className="break-words text-orange-700 underline hover:text-orange-900">
+        {url}
+      </a>
+    );
+    lastIndex = index + url.length;
+  }
+
+  result.push(text.slice(lastIndex));
+  return result;
 }
 
 async function getPosts(): Promise<GalleryPost[]> {
@@ -170,11 +200,11 @@ export default async function GalleryPostPage({
   {safeParagraphs.length > 0 ? (
     safeParagraphs.map((paragraph, index) => (
       <p key={index} className="whitespace-pre-line">
-        {paragraph}
+        {linkify(paragraph)}
       </p>
     ))
   ) : post.shortDescription ? (
-    <p className="whitespace-pre-line">{post.shortDescription}</p>
+    <p className="whitespace-pre-line">{linkify(post.shortDescription)}</p>
   ) : (
     <p>More details for this gallery post will be published soon.</p>
   )}
