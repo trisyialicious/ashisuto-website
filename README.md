@@ -27,6 +27,10 @@ You can start editing the page by modifying `app/page.tsx`. The page auto-update
 
 This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
 
+## Japanese translations
+
+The `/jp` routes use `app/enum/ja-dictionary.json` for the supplied English-to-Japanese text mappings and `app/enum/ja-extra-dictionary.json` for app-specific additions. Matching visible text and supported accessibility attributes are translated in the Japanese routes; add new exact English strings and their Japanese translations to the extra dictionary when needed.
+
 ## Learn More
 
 To learn more about Next.js, take a look at the following resources:

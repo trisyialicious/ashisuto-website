@@ -8,6 +8,7 @@ import Navbar from '@/app/components/Navbar';
 import Footer from '@/app/components/Footer';
 import ChatbotWidget from '@/app/components/ChatbotWidget';
 import { Analytics } from '@vercel/analytics/next';
+import JapaneseDictionaryTranslator from '@/app/components/JapaneseDictionaryTranslator';
 
 /** Map a URL slug like 'en' to a Languages enum value using LANG_OPTIONS as the source */
 function getLangCode(slug: string): Languages | null {
@@ -38,6 +39,7 @@ export default async function LangLayout({
   return (
     <SmoothScrollProvider>
       <LanguageProvider initialLang={langCode}>
+        {langCode === Languages.JAPANESE && <JapaneseDictionaryTranslator />}
         <TitleManager />
         <Navbar />
         {children}

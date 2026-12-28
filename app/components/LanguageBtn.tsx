@@ -123,15 +123,16 @@ const LanguageBtn: React.FC<LanguageBtnProps> = ({
               {/* Disabled Languages */} {/* Temporary */}
               {LANG_OPTIONS.map((lang, i) => {
                 const isEnglish = lang.code === Languages.ENGLISH;
+                const isJapanese = lang.code === Languages.JAPANESE;
                 const isSelected = currentLang === lang.code;
-                const isDisabled = !isEnglish;
+                const isDisabled = !isEnglish && !isJapanese;
                 return (
                   <motion.button
                     key={lang.code}
                     initial={{ opacity: 0, x: -10 }}
                     animate={{ opacity: 1, x: 0 }}
                     transition={{ delay: i * 0.05 }}
-                    onClick={() => isEnglish && handleLangSelect(lang)}
+                    onClick={() => !isDisabled && handleLangSelect(lang)}
                     disabled={isDisabled}
                     className={`group w-full flex items-center justify-between pl-5 pr-7 py-4 text-sm font-bold uppercase tracking-wider transition-colors border-l-4 
                       ${isDisabled ? 'cursor-not-allowed' : 'cursor-pointer'}
