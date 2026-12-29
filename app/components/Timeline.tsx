@@ -4,12 +4,12 @@ import { TimelineItem } from "./TimelineItem";
 const events = [
   {
     title: "ASHISUTO at ESG Excellence Awards Night 2026",
-    description: "ASHISUTO was honoured to be invited to the ESG Excellence Awards Night 2026, following our recognition with the SDG Excellence Award under SDG 9: Industry, Innovation and Infrastructure.",
+    description: "Invited after receiving the SDG Excellence Award for SDG 9.",
     date: "Dec 4, 2026",
   },
   {
     title: "PSAINC 2026: our mentee team becomes champion",
-    description: "Our mentee – Smart Team from Majlis Daerah Tanah Merah (Tanah Merah District Council) just became the CHAMPION of the Public Sector AI Nexus Challenge (PSAINC) 2026!",
+    description: "Mentored MDTM's Smart Team to victory in the AI Nexus Challenge.",
     date: "Sep 3, 2026",
   },
     {

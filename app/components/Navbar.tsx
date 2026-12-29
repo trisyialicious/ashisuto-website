@@ -105,7 +105,7 @@ export default function Navbar() {
       ],
     },
 
-     { href: 'https://www.ashisuto-tech.com/en/20260730-semiconductor-event', label: 'EVENT' },
+    { href: `${langRoute}/20260730-semiconductor-event`, label: 'EVENT' },
     // { href: `${langRoute}${Routes.PARTNERS}`, label: currentLanguage.header_partners },
     { href: `${langRoute}${Routes.GALLERY}`, label: currentLanguage.header_gallery },
     { href: `${langRoute}${Routes.CONTACT}`, label: currentLanguage.header_contact },
