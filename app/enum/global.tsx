@@ -25,6 +25,7 @@ enum Routes {
     DOC_KITA = "/docKITA",
     AI_APPLICATION_CUSTOMIZE = "/ai-application-customize",
     CYBER_SECURITY = "/cyber-security",
+    EVENT = "/event",
     ROBOTICS = "/robotics",
     DIGITIZE_RECORDS = "/digitize-records",
     MANUFACTURING_OPERATION = "/manufacturing-operation",

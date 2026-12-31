@@ -105,7 +105,13 @@ export default function Navbar() {
       ],
     },
 
-    { href: `${langRoute}/20260730-semiconductor-event`, label: 'EVENT' },
+   {
+    label: 'EVENT',
+    dropdown: [
+      { href: `${langRoute}/20260730-semiconductor-event`, label: 'From Semiconductor Know‑How to AI ROI' },
+      { href: `${langRoute}/20261215-semiconductor-event`, label: 'From Know-How to AI ROI' },
+    ],
+  },
     // { href: `${langRoute}${Routes.PARTNERS}`, label: currentLanguage.header_partners },
     { href: `${langRoute}${Routes.GALLERY}`, label: currentLanguage.header_gallery },
     { href: `${langRoute}${Routes.CONTACT}`, label: currentLanguage.header_contact },
